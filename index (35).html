@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кадровое управление ВС РФ</title>
+<style>
+:root{--gold:#b8860b;--gold2:#d4a437;--cream:#f7efdd;--card:#fffdf7;--ink:#3a3226;--red:#b03a2e;--line:#ead9b0;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+.hidden{display:none!important}
+/* ---------- вход ---------- */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px rgba(122,94,20,.14);padding:38px 34px;width:100%;max-width:420px;text-align:center;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.emb{width:96px;height:96px;object-fit:contain;margin:0 auto 10px;display:block}
+.star-fb{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8c15a,#b8860b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;margin:0 auto 10px}
+h1{color:var(--gold);font-size:26px;line-height:1.2;margin-bottom:6px}
+.sub{color:#8a7a55;font-size:13px;margin-bottom:22px}
+.lbl{display:block;text-align:left;font-size:11px;letter-spacing:1.5px;color:#9b8a5f;font-weight:700;margin:14px 0 6px}
+.fld{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffef9;font-size:15px;outline:none}
+.fld:focus{border-color:var(--gold2)}
+.emp-select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffef9;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.emp-list{margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;max-height:220px;overflow:auto;text-align:left}
+.emp-item{padding:10px 14px;display:flex;justify-content:space-between;gap:8px;cursor:pointer;border-bottom:1px solid #f2e8d0}
+.emp-item:hover{background:#faf3e0}
+.emp-item:last-child{border-bottom:none}
+.emp-item .pos{color:#9b8a5f;font-size:13px;white-space:nowrap}
+.btn{border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,#d9a93f,#b8860b);color:#fff;box-shadow:0 4px 12px rgba(184,134,11,.35)}
+.btn.gold:hover{filter:brightness(1.06)}
+.btn.ghost{background:#fff;color:var(--gold);border:1.5px solid var(--gold)}
+.btn.danger{background:#c0392b;color:#fff}
+.btn.big{width:100%;margin-top:20px}
+.login-msg{margin-top:12px;color:var(--red);font-size:14px;min-height:18px}
+/* ---------- шапка ---------- */
+header{background:#fffdf7;border-bottom:2px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header .emb{width:44px;height:44px;margin:0}
+header .star-fb{width:44px;height:44px;font-size:20px;margin:0}
+.htitle{color:var(--gold);font-weight:800;font-size:19px}
+.hsub{color:#9b8a5f;font-size:11px}
+.hspacer{flex:1}
+.uchip{background:#f7efdd;border:1px solid var(--line);border-radius:22px;padding:8px 16px;font-size:13px;color:#7a6a45}
+/* ---------- вкладки ---------- */
+.tabs{max-width:1080px;margin:16px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
+.tab{background:#fffdf7;border:1.5px solid var(--line);border-radius:20px;padding:9px 16px;font-size:14px;color:#7a6a45;cursor:pointer;transition:all .18s}
+.tab:hover{border-color:var(--gold2)}
+.tab.on{background:linear-gradient(180deg,#d9a93f,#b8860b);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(184,134,11,.3)}
+main{max-width:1080px;margin:14px auto 40px;padding:0 16px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;animation:rise .35s ease both}
+.sec h2{color:var(--gold);margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fld.g{flex:1;min-width:160px}
+textarea.fld{min-height:110px;resize:vertical}
+.note{color:#9b8a5f;font-size:13px;margin-top:8px}
+/* карточки */
+.item{background:#fffef9;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.item .t{font-weight:700}
+.item .d{color:#7a6a45;font-size:14px;white-space:pre-wrap;margin-top:4px}
+.item .meta{color:#9b8a5f;font-size:12px;margin-top:6px}
+.pill{display:inline-block;background:#f7efdd;border:1px solid var(--line);color:#8a6d1f;border-radius:14px;padding:3px 12px;font-size:12px;margin-right:6px}
+.pun{color:var(--red);font-weight:700;margin-top:6px}
+/* устав */
+.charter-head{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.charter-head .fld{flex:1;min-width:200px}
+.ck{background:#fffef9;border:1.5px solid var(--line);border-radius:16px;padding:7px 14px;font-size:13px;color:#7a6a45;cursor:pointer}
+.ck.on{background:linear-gradient(180deg,#d9a93f,#b8860b);color:#fff;border-color:transparent}
+.ch-t{color:var(--gold);font-weight:800;margin:16px 0 8px}
+.ci{background:#fffef9;border:1px solid var(--line);border-left:3px solid var(--gold2);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.ci b{color:var(--gold)}
+/* чат */
+.chat-box{height:340px;overflow:auto;background:#fffef9;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.msg{max-width:70%;padding:9px 13px;border-radius:14px;font-size:14px;animation:rise .25s ease both}
+.msg .who{font-size:11px;color:#9b8a5f;margin-bottom:2px}
+.msg.them{align-self:flex-start;background:#f3ead4;border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:#fbf1d8;border:1px solid var(--gold2)}
+/* состав */
+.emp-card{background:#fffef9;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;animation:rise .3s ease both}
+.emp-card .nm{font-weight:800}
+.chip{display:inline-block;background:#f7efdd;border:1.5px dashed var(--gold2);border-radius:10px;padding:3px 12px;font-family:monospace;font-size:13px;margin:0 8px}
+.sbtn{border:none;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s}
+.sbtn:active{transform:scale(.96)}
+.sbtn.copy{background:linear-gradient(180deg,#d9a93f,#b8860b);color:#fff}
+.sbtn.ren{background:#fff;color:var(--gold);border:1.5px solid var(--gold)}
+.sbtn.del{background:#c0392b;color:#fff}
+/* шаблоны */
+.tpl-pill{background:#fffef9;border:1.5px solid var(--line);border-radius:16px;padding:7px 14px;font-size:13px;color:#7a6a45;cursor:pointer;margin:0 6px 8px 0;transition:all .15s}
+.tpl-pill.on{background:linear-gradient(180deg,#d9a93f,#b8860b);color:#fff;border-color:transparent}
+.tpl-out{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;background:#fffef9;padding:12px;font-size:14px;resize:vertical;margin-top:8px;font-family:inherit}
+/* тост */
+#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);background:#7c221b;color:#fff;padding:16px 28px;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.count{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold)}
+.expired{color:var(--red);font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="loginWrap" class="login-wrap">
+  <div class="login-card">
+    <div id="embSlot"></div>
+    <h1>Кадровое управление ВС РФ</h1>
+    <div class="sub">Единый портал: все отделы, вышка и ГУК</div>
+    <label class="lbl">СОТРУДНИК</label>
+    <div class="emp-select" id="empSelect" onclick="toggleEmpList()"><span id="empSelLabel">Выберите сотрудника</span><span>▾</span></div>
+    <div id="empList" class="emp-list hidden"></div>
+    <label class="lbl">ПАРОЛЬ</label>
+    <input id="loginPass" class="fld" type="password" placeholder="Введите пароль">
+    <button class="btn gold big" onclick="doLogin()">Войти</button>
+    <div id="loginMsg" class="login-msg"></div>
+  </div>
+</div>
+
+<!-- ПОРТАЛ -->
+<div id="app" class="hidden">
+  <header>
+    <div id="embSlotH"></div>
+    <div><div class="htitle">Кадровое управление ВС РФ</div><div class="hsub">Единый портал: все отделы, вышка и ГУК</div></div>
+    <div class="hspacer"></div>
+    <div class="uchip" id="uchip"></div>
+    <button class="btn ghost" onclick="doLogout()">Выйти</button>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="ann" onclick="showTab('ann')">Объявления и новости</button>
+    <button class="tab" data-tab="ord" onclick="showTab('ord')">Приказы</button>
+    <button class="tab" data-tab="chart" onclick="showTab('chart')">Справочник устава</button>
+    <button class="tab" data-tab="ctrl" onclick="showTab('ctrl')">Контроль 24 часов</button>
+    <button class="tab" data-tab="jour" onclick="showTab('jour')">Кадровый журнал</button>
+    <button class="tab" data-tab="tpl" onclick="showTab('tpl')">Шаблоны и ники</button>
+    <button class="tab" data-tab="chat" onclick="showTab('chat')">Чат</button>
+    <button class="tab" data-tab="staff" onclick="showTab('staff')">Состав и пароли</button>
+    <button class="tab" data-tab="logs" onclick="showTab('logs')">Логи</button>
+  </div>
+
+  <main>
+    <section id="sec-ann" class="sec">
+      <h2>Объявления и новости</h2>
+      <div id="annForm"></div>
+      <div id="annList"></div>
+    </section>
+
+    <section id="sec-ord" class="sec hidden">
+      <h2>Приказы</h2>
+      <div id="ordForm"></div>
+      <div id="ordList"></div>
+    </section>
+
+    <section id="sec-chart" class="sec hidden">
+      <h2>📜 Устав военнослужащих ВС РФ</h2>
+      <div class="charter-head">
+        <input id="chartQ" class="fld" placeholder="Поиск по уставу…" oninput="renderCharter()">
+      </div>
+      <div id="chartPills" style="margin-bottom:10px"></div>
+      <div id="chartList"></div>
+    </section>
+
+    <section id="sec-ctrl" class="sec hidden">
+      <h2>Контроль 24 часов</h2>
+      <div id="ctrlForm"></div>
+      <div id="ctrlList"></div>
+    </section>
+
+    <section id="sec-jour" class="sec hidden">
+      <h2>Кадровый журнал</h2>
+      <div id="jourForm"></div>
+      <div id="jourList"></div>
+    </section>
+
+    <section id="sec-tpl" class="sec hidden">
+      <h2>Шаблоны и ники</h2>
+      <div id="tplList"></div>
+      <h2 style="margin-top:26px">Сборщик ника</h2>
+      <div class="row">
+        <select id="nkR" class="fld g"><option>Рядовой</option><option>Ефрейтор</option><option>Мл. сержант</option><option>Сержант</option><option>Ст. сержант</option><option>Старшина</option><option>Прапорщик</option><option>Мл. лейтенант</option><option>Лейтенант</option><option>Ст. лейтенант</option><option>Капитан</option><option>Майор</option><option>Подполковник</option><option>Полковник</option><option>Генерал Армии</option></select>
+        <select id="nkO" class="fld g"><option>Отдел ГУК</option><option>Отдел Армии</option><option>Отдел ВВС</option><option>Отдел ВМФ</option><option>Отдел РВСН</option></select>
+        <input id="nkF" class="fld g" placeholder="ФИО">
+      </div>
+      <div class="item"><span id="nkOut" class="t"></span></div>
+      <button class="btn gold" onclick="buildNick()">Собрать ник</button>
+      <button class="btn ghost" onclick="copyNick()">Скопировать</button>
+    </section>
+
+    <section id="sec-chat" class="sec hidden">
+      <h2>Чат 💬</h2>
+      <div id="chatBox" class="chat-box"></div>
+      <div class="row">
+        <input id="chatIn" class="fld g" placeholder="Сообщение…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn gold" onclick="sendChat()">Отправить</button>
+      </div>
+    </section>
+
+    <section id="sec-staff" class="sec hidden">
+      <h2>Состав и пароли</h2>
+      <div id="staffForm"></div>
+      <div id="staffList"></div>
+    </section>
+
+    <section id="sec-logs" class="sec hidden">
+      <h2>Логи</h2>
+      <div id="logsList"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DATA = {"chapters": [{"title": "Глава 1. Общее положение", "items": [{"num": "1.1", "text": "Устав ВС РФ обязателен для всех военнослужащих независимо от звания и отдела.", "pun": null}, {"num": "1.2", "text": "Незнание устава не освобождает от ответственности.", "pun": null}, {"num": "1.3", "text": "Правки в устав вносит только Генерал Армии.", "pun": null}, {"num": "1.4", "text": "Приказы старших по званию выполняются без споров. Исключение: нарушение правил сервера.", "pun": null}, {"num": "1.5", "text": "Требования ГУК по никам, документам и экзаменам обязательны для всех.", "pun": null}, {"num": "1.6", "text": "Решения старших офицеров и руководства ГУК не обсуждаются в общих чатах.", "pun": null}]}, {"title": "Глава 2. Обязанности военнослужащих", "items": [{"num": "1.7", "text": "Защищать территорию воинской части и соблюдать пропускной режим.", "pun": null}, {"num": "1.8", "text": "Соблюдать субординацию и обращаться к старшим по форме.", "pun": null}, {"num": "1.9", "text": "Нести службу на постах (КПП, вышки) и в патрулях по территории ВЧ.", "pun": null}, {"num": "2.0", "text": "Прибывать на плац, построения, тренировки и лекции по приказу.", "pun": null}, {"num": "2.1", "text": "Держать ник и дресс-код по форме. После замечания ГУК — 24 часа на правку.", "pun": null}, {"num": "2.2", "text": "Докладывать старшему смены о нарушениях и подозрительных лицах.", "pun": null}]}, {"title": "Глава 3. Запреты", "items": [{"num": "2.3", "text": "Запрещено выпрашивать повышение, снятие выговора или проверку рапорта.", "pun": "выговор"}, {"num": "2.4", "text": "Запрещено покидать воинскую часть в форме без разрешения. Исключение: весомая причина.", "pun": "выговор"}, {"num": "2.5", "text": "Запрещено брать служебный транспорт и оружие для личных дел, стрелять без причины.", "pun": "выговор"}, {"num": "2.6", "text": "Запрещено оскорблять сослуживцев и граждан, провоцировать ссоры и связываться с ОПГ.", "pun": "выговор / увольнение"}, {"num": "2.7", "text": "Запрещено подделывать скриншоты и приписывать работу.", "pun": "увольнение с ЧС"}, {"num": "2.8", "text": "При получении трёх выговоров (3/3) боец увольняется из рядов ВС РФ.", "pun": null}]}, {"title": "Глава 4. Строй и дисциплина", "items": [{"num": "2.9", "text": "В строю запрещены разговоры, оружие в руках и выход без разрешения.", "pun": "выговор"}, {"num": "3.0", "text": "В строй встают без опозданий, лишней беготни и прыжков.", "pun": null}, {"num": "3.1", "text": "На службе запрещены мат, неадекватное поведение и неуважение к сослуживцам.", "pun": null}, {"num": "3.2", "text": "В рации и голосовых каналах запрещены флуд, споры и личные разборки.", "pun": null}, {"num": "3.3", "text": "Запрещено мешать проверкам, экзаменам и работе сотрудников ГУК.", "pun": null}, {"num": "3.4", "text": "Спорные ситуации решаются через старших, а не на повышенных тонах.", "pun": null}]}, {"title": "Глава 5. Воинская часть, посты и патрули", "items": [{"num": "3.5", "text": "На посту запрещено стоять в AFK и уходить без доклада и замены.", "pun": "выговор"}, {"num": "3.6", "text": "Не пропускать посторонних на ВЧ без проверки документов и цели визита.", "pun": null}, {"num": "3.7", "text": "Открывать огонь только по уставу, а не по первому прохожему.", "pun": null}, {"num": "3.8", "text": "В патруле держать маршрут по территории ВЧ и не кататься по личным делам.", "pun": null}, {"num": "3.9", "text": "Доклады на посту и в патруле делать вовремя и по форме.", "pun": null}, {"num": "4.0", "text": "Запрещено заезжать в город в форме без задачи. Исключение: начальники отделов, Полковник и выше.", "pun": "выговор"}]}, {"title": "Глава 6. Рапорты и проверки", "items": [{"num": "4.1", "text": "Все рапорты и заявки подавать строго по шаблону нужного канала.", "pun": null}, {"num": "4.2", "text": "Не дублировать заявки, пока прошлую не закрыли.", "pun": null}, {"num": "4.3", "text": "Прикладывать только целые скриншоты экрана с датой и временем.", "pun": null}, {"num": "4.4", "text": "Старые скриншоты, сделанные до наказания или задания, не засчитываются.", "pun": null}, {"num": "4.5", "text": "После отказа на сдаче документации действует кд 2 часа.", "pun": null}, {"num": "4.6", "text": "Не сдавать документацию в обход канала и не просить зачёт «по дружбе».", "pun": null}]}, {"title": "Глава 7. Форма, транспорт и оружие", "items": [{"num": "4.7", "text": "Носить только форму своего звания и отдела.", "pun": null}, {"num": "4.8", "text": "Не менять ник на нечитаемый или шуточный после оформления.", "pun": null}, {"num": "4.9", "text": "Брать служебный транспорт только по задаче, а не для покатушек.", "pun": null}, {"num": "5.0", "text": "Запрещено таранить сослуживцев и перекрывать выезд с КПП.", "pun": null}, {"num": "5.1", "text": "Запрещено целиться в своих и проверять урон на сослуживцах.", "pun": "выговор"}, {"num": "5.2", "text": "После задачи возвращать технику на место, а не бросать у входа.", "pun": null}]}, {"title": "Глава 8. Взаимодействие и порядок", "items": [{"num": "5.3", "text": "Не вмешиваться в чужой призыв, построение или проверку без команды.", "pun": null}, {"num": "5.4", "text": "Не перебивать старшего во время инструктажа или разбора ситуации.", "pun": null}, {"num": "5.5", "text": "Жалобы на сослуживцев подавать с доказательствами, а не на словах.", "pun": null}, {"num": "5.6", "text": "Не перекладывать свои ошибки на новичков и соседние отделы.", "pun": null}, {"num": "5.7", "text": "При смене отдела закрывать старые хвосты, а не уходить от разбора.", "pun": null}, {"num": "5.8", "text": "Запрещено выдавать себя за сотрудника ГУК или старшего офицера без роли.", "pun": "выговор"}]}, {"title": "Глава 9. Безопасность и служба", "items": [{"num": "5.9", "text": "Не пускать гражданских в закрытые зоны части без сопровождения.", "pun": null}, {"num": "6.0", "text": "Не оставлять КПП открытым при тревоге или нападении.", "pun": null}, {"num": "6.1", "text": "Запрещено снимать форму посреди задачи ради ухода от ответственности.", "pun": "выговор"}, {"num": "6.2", "text": "Не затягивать проверку или строй разговорами не по делу.", "pun": null}, {"num": "6.3", "text": "При сдаче смены передавать обстановку, а не молча выходить.", "pun": null}, {"num": "6.4", "text": "За грубые нарушения или блат — увольнение с занесением в ЧС.", "pun": null}, {"num": "6.5", "text": "Выговор снимается только после отработки и одобренного рапорта.", "pun": null}]}], "templates": [{"title": "Анкеты на контракт", "chan": "#заключение-контракта", "pills": [{"n": "Начало (⏳)", "t": "Здравствуйте, вас проверяет сотрудник ГУК [ФИО]. Анкета взята в работу, не дублируйте заявку."}, {"n": "Одобрено (✅)", "t": "Анкета одобрена, вы приняты на контракт в ВС РФ. Изучите устав и оформите ник по #форма-никнейма за 24 часа."}, {"n": "Отказ (❌)", "t": "Анкета отклонена. Причина: [не по форме / ЧС / не подходите]. Исправьте и подайте заново."}]}, {"title": "Сдача документации", "chan": "#запрос-на-сдачу-документации", "pills": [{"n": "Вызов (⏳)", "t": "Здравствуйте, вас проверяет сотрудник ГУК [ФИО]. Заходите в голосовой Кабинет №1, №2 или №3."}, {"n": "Сдал (✅)", "t": "Документация сдана, статус — «Одобрено»."}, {"n": "Не сдал (❌)", "t": "Не сдано. Причина: [указать]. Подучите материал, кд 2 часа."}]}], "emps": [{"name": "Баринов Виктор Петрович", "pos": "Начальник ГУК", "level": "Руководство", "pass": "admin123", "creator": true}, {"name": "Хунтов Олег Львович", "pos": "Куратор Армии", "level": "Руководство", "pass": "qtrmnnxb64"}, {"name": "Измайлов Владимир Алексеевич", "pos": "Заместитель Куратора Армии", "level": "Руководство", "pass": "p12ikur31"}, {"name": "Орлова Виктория Сергеевна", "pos": "Сотрудник ГУК", "level": "Сотрудник ГУК", "pass": "vmrqzt49"}, {"name": "Кешаан Магомед Ильясович", "pos": "Сотрудник ГУК", "level": "Сотрудник ГУК", "pass": "hnx1dwc73"}, {"name": "Стрельцов Иван Петрович", "pos": "Начальник отдела", "level": "Начальник отдела", "pass": "str92va41"}]};
+const EMBLEM = "https://commons.wikimedia.org/wiki/Special:FilePath/Middle%20emblem%20of%20the%20Armed%20Forces%20of%20the%20Russian%20Federation%20(27.01.1997-present).svg";
+const DEFAULT_EMPS = DATA.emps;
+
+function loadJSON(key, fb){
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw) return fb;
+    const v = JSON.parse(raw);
+    if(Array.isArray(fb)) return Array.isArray(v) ? v.filter(x=>x&&typeof x==='object') : fb;
+    return (v && typeof v==='object') ? v : fb;
+  }catch(e){ return fb; }
+}
+function saveJSON(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+
+let EMPS = (function(){
+  const v = loadJSON('guk_emps', DEFAULT_EMPS);
+  const good = v.filter(e=>e && typeof e.name==='string' && typeof e.pass==='string' && e.name && e.pass);
+  return good.length >= DEFAULT_EMPS.length ? good : DEFAULT_EMPS.slice();
+})();
+
+let cur = null;
+let picked = null;
+let chartFilter = 'all';
+
+function embImg(id){
+  return '<img id="'+id+'" class="emb" alt="Герб ВС РФ" src="'+EMBLEM+'" onerror="embFail(this)">';
+}
+function embFail(img){
+  const d = document.createElement('div');
+  d.className = 'star-fb';
+  d.textContent = '★';
+  img.replaceWith(d);
+}
+
+/* ---------- вход ---------- */
+function renderEmpList(){
+  const box = document.getElementById('empList');
+  box.innerHTML = EMPS.map(function(e,i){
+    return '<div class="emp-item" onclick="pickEmp('+i+')"><span>'+esc(e.name)+'</span><span class="pos">'+esc(e.pos)+'</span></div>';
+  }).join('');
+}
+function toggleEmpList(){ document.getElementById('empList').classList.toggle('hidden'); }
+function pickEmp(i){
+  picked = EMPS[i];
+  document.getElementById('empSelLabel').textContent = picked.name;
+  document.getElementById('empList').classList.add('hidden');
+  document.getElementById('loginMsg').textContent = '';
+}
+function doLogin(){
+  const p = document.getElementById('loginPass').value;
+  if(!picked){ document.getElementById('loginMsg').textContent = 'Сначала выберите сотрудника из списка'; return; }
+  if(p !== picked.pass){ document.getElementById('loginMsg').textContent = 'Неверный пароль'; return; }
+  cur = picked;
+  saveJSON('guk_last', {name: cur.name});
+  document.getElementById('loginWrap').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('uchip').textContent = cur.name + ' · ' + cur.level;
+  log('Вход в портал');
+  renderAll();
+}
+function doLogout(){
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginWrap').classList.remove('hidden');
+  document.getElementById('loginPass').value = '';
+  document.getElementById('empSelLabel').textContent = 'Выберите сотрудника';
+  picked = null; cur = null;
+}
+function isChief(){ return cur && cur.level === 'Руководство'; }
+function isCreator(){ return cur && cur.creator; }
+
+/* ---------- утилиты ---------- */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nowStr(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function showToast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); }
+  else{
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  showToast('Скопировано ✔');
+}
+function log(action){
+  const l = loadJSON('guk_logs', []);
+  l.unshift({time: nowStr(), who: cur ? cur.name : 'Система', action: action});
+  saveJSON('guk_logs', l.slice(0,200));
+  if(!document.getElementById('sec-logs').classList.contains('hidden')) renderLogs();
+}
+
+/* ---------- вкладки ---------- */
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===id); });
+  document.querySelectorAll('main .sec').forEach(function(s){ s.classList.add('hidden'); });
+  document.getElementById('sec-'+id).classList.remove('hidden');
+  if(id==='ann') renderAnn();
+  if(id==='ord') renderOrd();
+  if(id==='chart') renderCharter();
+  if(id==='ctrl') renderCtrl();
+  if(id==='jour') renderJournal();
+  if(id==='chat') renderChat();
+  if(id==='staff') renderStaff();
+  if(id==='logs') renderLogs();
+}
+function renderAll(){ renderAnn(); renderOrd(); renderCharter(); renderCtrl(); renderJournal(); renderTpl(); renderChat(); renderStaff(); renderLogs(); }
+
+/* ---------- объявления ---------- */
+function renderAnn(){
+  const list = loadJSON('guk_ann', []);
+  document.getElementById('annForm').innerHTML = isChief() ?
+    '<div class="row"><input id="annT" class="fld g" placeholder="Заголовок"><input id="annB" class="fld g" placeholder="Текст объявления"></div><button class="btn gold" onclick="addAnn()">Опубликовать</button>' : '';
+  document.getElementById('annList').innerHTML = list.length ? list.map(function(a){
+    return '<div class="item"><div class="t">'+esc(a.title)+'</div><div class="d">'+esc(a.text)+'</div><div class="meta">'+esc(a.time)+' · '+esc(a.who)+'</div></div>';
+  }).join('') : '<div class="note">Объявлений пока нет.</div>';
+}
+function addAnn(){
+  const t = document.getElementById('annT').value.trim();
+  const b = document.getElementById('annB').value.trim();
+  if(!t || !b){ showToast('Заполните заголовок и текст'); return; }
+  const l = loadJSON('guk_ann', []);
+  l.unshift({title:t, text:b, time:nowStr(), who:cur.name});
+  saveJSON('guk_ann', l); log('Опубликовано объявление: '+t);
+  renderAnn();
+}
+
+/* ---------- приказы ---------- */
+function renderOrd(){
+  const list = loadJSON('guk_ord', []);
+  document.getElementById('ordForm').innerHTML = isChief() ?
+    '<div class="row"><input id="ordN" class="fld g" placeholder="Номер приказа"><input id="ordT" class="fld g" placeholder="Название"></div><label class="lbl">ТЕКСТ ПРИКАЗА</label><textarea id="ordB" class="fld" placeholder="Текст приказа"></textarea><button class="btn gold" onclick="addOrd()">Издать приказ</button>' : '';
+  document.getElementById('ordList').innerHTML = list.length ? list.map(function(o){
+    return '<div class="item"><div class="t">Приказ №'+esc(o.num)+' — '+esc(o.name)+'</div><div class="d">'+esc(o.text)+'</div><div class="meta">'+esc(o.time)+' · '+esc(o.who)+'</div></div>';
+  }).join('') : '<div class="note">Приказов пока нет.</div>';
+}
+function addOrd(){
+  const n = document.getElementById('ordN').value.trim();
+  const t = document.getElementById('ordT').value.trim();
+  const b = document.getElementById('ordB').value.trim();
+  if(!n || !t || !b){ showToast('Заполните номер, название и текст'); return; }
+  const l = loadJSON('guk_ord', []);
+  l.unshift({num:n, name:t, text:b, time:nowStr(), who:cur.name});
+  saveJSON('guk_ord', l); log('Издан приказ №'+n);
+  renderOrd();
+}
+
+/* ---------- устав ---------- */
+function renderCharter(){
+  const pills = ['<button class="ck'+(chartFilter==='all'?' on':'')+'" onclick="setCF(\'all\')">Все главы</button>',
+    '<button class="ck'+(chartFilter==='pun'?' on':'')+'" onclick="setCF(\'pun\')">⚖ С наказанием</button>'];
+  DATA.chapters.forEach(function(ch,i){
+    pills.push('<button class="ck'+(chartFilter==='c'+i?' on':'')+'" onclick="setCF(\'c'+i+'\')">'+esc(ch.title.replace('Глава','Гл.'))+'</button>');
+  });
+  document.getElementById('chartPills').innerHTML = pills.join('');
+  const q = document.getElementById('chartQ').value.toLowerCase();
+  let html = '';
+  DATA.chapters.forEach(function(ch,i){
+    if(chartFilter!=='all' && chartFilter!=='pun' && chartFilter!=='c'+i) return;
+    const items = ch.items.filter(function(it){
+      if(chartFilter==='pun' && !it.pun) return false;
+      return !q || (it.num+' '+it.text+' '+ch.title).toLowerCase().indexOf(q)>=0;
+    });
+    if(!items.length) return;
+    html += '<div class="ch-t">'+esc(ch.title)+'</div>';
+    items.forEach(function(it){
+      html += '<div class="ci"><b>'+esc(it.num)+'.</b> '+esc(it.text)+(it.pun?'<div class="pun">Наказание: '+esc(it.pun)+'</div>':'')+'</div>';
+    });
+  });
+  document.getElementById('chartList').innerHTML = html || '<div class="note">Ничего не найдено.</div>';
+}
+function setCF(f){ chartFilter = f; renderCharter(); }
+
+/* ---------- контроль 24 часов ---------- */
+function renderCtrl(){
+  const list = loadJSON('guk_ctrl', []);
+  document.getElementById('ctrlForm').innerHTML = isChief() ?
+    '<div class="row"><input id="ctrlW" class="fld g" placeholder="Кого ставим на контроль (ФИО)"><input id="ctrlR" class="fld g" placeholder="Причина (замечание ГУК)"></div><button class="btn gold" onclick="addCtrl()">Поставить на контроль (24 ч)</button>' : '';
+  document.getElementById('ctrlList').innerHTML = list.length ? list.map(function(c,i){
+    return '<div class="item" id="ctrl-'+i+'"><div class="t">'+esc(c.name)+'</div><div class="d">'+esc(c.reason)+'</div><div class="meta">Поставлен: '+esc(c.time)+' · осталось: <span class="count" data-until="'+c.until+'">—</span> '+ (isChief()?'<button class="sbtn del" style="float:right" onclick="delCtrl('+i+')">Снять</button>':'') +'</div></div>';
+  }).join('') : '<div class="note">Никого на контроле нет.</div>';
+  tickCtrl();
+}
+function addCtrl(){
+  const w = document.getElementById('ctrlW').value.trim();
+  const r = document.getElementById('ctrlR').value.trim();
+  if(!w || !r){ showToast('Заполните ФИО и причину'); return; }
+  const l = loadJSON('guk_ctrl', []);
+  l.push({name:w, reason:r, time:nowStr(), until: Date.now()+24*3600*1000});
+  saveJSON('guk_ctrl', l); log('Контроль 24ч: '+w);
+  renderCtrl();
+}
+function delCtrl(i){
+  const l = loadJSON('guk_ctrl', []);
+  log('Снят с контроля: '+(l[i]?l[i].name:''));
+  l.splice(i,1); saveJSON('guk_ctrl', l); renderCtrl();
+}
+function tickCtrl(){
+  document.querySelectorAll('.count').forEach(function(el){
+    const u = Number(el.dataset.until);
+    if(!u) return;
+    let s = Math.floor((u - Date.now())/1000);
+    if(s <= 0){ el.textContent = 'Просрочено'; el.className = 'expired'; return; }
+    const h = Math.floor(s/3600); s -= h*3600;
+    const m = Math.floor(s/60); s -= m*60;
+    el.textContent = h+' ч '+m+' мин '+s+' сек';
+  });
+}
+setInterval(tickCtrl, 1000);
+
+/* ---------- журнал ---------- */
+function renderJournal(){
+  const list = loadJSON('guk_journal', []);
+  const canAdd = isChief() || (cur && cur.level === 'Начальник отдела');
+  document.getElementById('jourForm').innerHTML = (canAdd ?
+    '<div class="row"><input id="jrW" class="fld g" placeholder="ФИО"><input id="jrA" class="fld g" placeholder="Действие (напр. Перевод между фракциями)"><input id="jrC" class="fld g" placeholder="Комментарий"></div><button class="btn gold" onclick="addJournal()">Добавить запись</button> ' : '') +
+    (isCreator() && list.length ? '<button class="btn danger" onclick="clearJournal()">Очистить журнал</button>' : '');
+  document.getElementById('jourList').innerHTML = list.length ? list.map(function(j){
+    return '<div class="item"><div class="t">'+esc(j.who)+' — '+esc(j.action)+'</div>'+(j.comment?'<div class="d">'+esc(j.comment)+'</div>':'')+'<div class="meta">'+esc(j.time)+' · '+esc(j.by)+'</div></div>';
+  }).join('') : '<div class="note">Записей пока нет.</div>';
+}
+function addJournal(){
+  const w = document.getElementById('jrW').value.trim();
+  const a = document.getElementById('jrA').value.trim();
+  const c = document.getElementById('jrC').value.trim();
+  if(!w || !a){ showToast('Заполните ФИО и действие'); return; }
+  const l = loadJSON('guk_journal', []);
+  l.unshift({who:w, action:a, comment:c, time:nowStr(), by:cur.name});
+  saveJSON('guk_journal', l); log('Запись в журнал: '+w+' — '+a);
+  renderJournal();
+}
+function clearJournal(){
+  if(!isCreator()) return;
+  if(!confirm('Точно очистить весь кадровый журнал?')) return;
+  saveJSON('guk_journal', []); log('Очищен кадровый журнал');
+  renderJournal();
+}
+
+/* ---------- шаблоны ---------- */
+function renderTpl(){
+  document.getElementById('tplList').innerHTML = DATA.templates.map(function(t,ti){
+    return '<div class="item"><div class="t">'+esc(t.title)+' <span class="pill">'+esc(t.chan)+'</span></div><div style="margin-top:10px">'+
+      t.pills.map(function(p,pi){ return '<button class="tpl-pill" onclick="showTpl('+ti+','+pi+',this)">'+esc(p.n)+'</button>'; }).join('') +
+      '<textarea id="tplOut-'+ti+'" class="tpl-out hidden"></textarea><div id="tplBtn-'+ti+'" class="hidden" style="margin-top:8px"><button class="btn gold" onclick="copyTpl('+ti+')">Скопировать</button></div></div></div>';
+  }).join('');
+}
+function showTpl(ti,pi,btn){
+  const t = DATA.templates[ti].pills[pi].t.replace('[ФИО]', cur ? cur.name : '[ФИО]');
+  const ta = document.getElementById('tplOut-'+ti);
+  ta.value = t;
+  ta.classList.remove('hidden');
+  document.getElementById('tplBtn-'+ti).classList.remove('hidden');
+  document.querySelectorAll('#tplList .tpl-pill').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+}
+function copyTpl(ti){ copyText(document.getElementById('tplOut-'+ti).value); }
+function buildNick(){
+  const r = document.getElementById('nkR').value;
+  const o = document.getElementById('nkO').value;
+  const f = document.getElementById('nkF').value.trim() || 'ФИО';
+  document.getElementById('nkOut').textContent = r+' | '+o+' | '+f;
+}
+function copyNick(){
+  const t = document.getElementById('nkOut').textContent.trim();
+  if(!t){ showToast('Сначала соберите ник'); return; }
+  copyText(t);
+}
+
+/* ---------- чат ---------- */
+function renderChat(){
+  const msgs = loadJSON('guk_chat', []);
+  const box = document.getElementById('chatBox');
+  box.innerHTML = msgs.map(function(m){
+    const me = cur && m.who === cur.name;
+    return '<div class="msg '+(me?'me':'them')+'"><div class="who">'+esc(m.who)+' · '+esc(m.time)+'</div>'+esc(m.text)+'</div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat(){
+  const t = document.getElementById('chatIn').value.trim();
+  if(!t) return;
+  const msgs = loadJSON('guk_chat', []);
+  msgs.push({who:cur.name, text:t, time:nowStr()});
+  saveJSON('guk_chat', msgs.slice(-300));
+  document.getElementById('chatIn').value = '';
+  renderChat();
+}
+
+/* ---------- состав и пароли ---------- */
+function renderStaff(){
+  document.getElementById('staffForm').innerHTML = isChief() ?
+    '<div class="row"><input id="stN" class="fld g" placeholder="ФИО сотрудника"><input id="stP" class="fld g" placeholder="Должность"><select id="stL" class="fld g"><option>Руководство</option><option>Сотрудник ГУК</option><option>Начальник отдела</option></select><input id="stPa" class="fld g" placeholder="Пароль (оставьте пустым — сгенерирую)"></div><button class="btn gold" onclick="addEmp()">Добавить сотрудника</button>' : '';
+  document.getElementById('staffList').innerHTML = EMPS.map(function(e,i){
+    const del = isChief() ? '<button class="sbtn del" onclick="delEmp('+i+')">Убрать</button>' : '';
+    const ren = isChief() ? '<button class="sbtn ren" onclick="rePass('+i+')">Обновить пароль</button>' : '';
+    return '<div class="emp-card"><div class="nm">'+esc(e.name)+' <span style="font-weight:400;color:#9b8a5f;font-size:13px">'+esc(e.pos)+'</span></div><div style="margin-top:8px"><span class="pill">'+esc(e.level)+'</span><span class="chip" id="chip-'+i+'">'+esc(e.pass)+'</span><button class="sbtn copy" onclick="copyPass('+i+')">Копировать</button>'+ren+del+'</div></div>';
+  }).join('');
+}
+function addEmp(){
+  const n = document.getElementById('stN').value.trim();
+  const p = document.getElementById('stP').value.trim();
+  const l = document.getElementById('stL').value;
+  let pa = document.getElementById('stPa').value.trim();
+  if(!n || !p){ showToast('Заполните ФИО и должность'); return; }
+  if(!pa) pa = Math.random().toString(36).slice(2,10);
+  EMPS.push({name:n, pos:p, level:l, pass:pa});
+  saveJSON('guk_emps', EMPS); log('Добавлен сотрудник: '+n);
+  renderStaff();
+}
+function delEmp(i){
+  const e = EMPS[i];
+  if(e.creator){ showToast('Нельзя убрать: это создатель сайта 🙂'); return; }
+  if(!confirm('Убрать сотрудника '+e.name+'?')) return;
+  EMPS.splice(i,1); saveJSON('guk_emps', EMPS); log('Убран сотрудник: '+e.name);
+  renderStaff();
+}
+function rePass(i){
+  const np = prompt('Новый пароль для '+EMPS[i].name+':');
+  if(!np) return;
+  EMPS[i].pass = np; saveJSON('guk_emps', EMPS); log('Обновлён пароль: '+EMPS[i].name);
+  renderStaff();
+}
+function copyPass(i){ copyText(EMPS[i].pass); }
+
+/* ---------- логи ---------- */
+function renderLogs(){
+  const l = loadJSON('guk_logs', []);
+  document.getElementById('logsList').innerHTML = l.length ? l.map(function(x){
+    return '<div class="item"><div class="t">'+esc(x.action)+'</div><div class="meta">'+esc(x.time)+' · '+esc(x.who)+'</div></div>';
+  }).join('') : '<div class="note">Логов пока нет.</div>';
+}
+
+/* ---------- старт ---------- */
+function init(){
+  document.getElementById('embSlot').innerHTML = embImg('embLogin');
+  document.getElementById('embSlotH').innerHTML = embImg('embHead');
+  renderEmpList();
+  const last = loadJSON('guk_last', null);
+  if(last && last.name){
+    const e = EMPS.find(function(x){ return x.name === last.name; });
+    if(e){ picked = e; document.getElementById('empSelLabel').textContent = e.name; }
+  }
+}
+init();
+</script>
+</body>
+</html>
